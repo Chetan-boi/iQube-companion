@@ -8,7 +8,7 @@ import WidgetKit
 @MainActor
 final class DataController: ObservableObject {
     enum Connection: Equatable {
-        case idle, connecting, live, retrying(Date), needsLogin, offline(String)
+        case idle, connecting, live, retrying(Date), needsLogin, offline(String), demo
 
         var label: String {
             switch self {
@@ -18,6 +18,7 @@ final class DataController: ObservableObject {
             case .retrying(let d): return "Reconnecting \(d.formatted(.relative(presentation: .named)))"
             case .needsLogin: return "Session expired"
             case .offline(let m): return m
+            case .demo: return "Demo mode, sample data"
             }
         }
     }
@@ -97,6 +98,17 @@ final class DataController: ObservableObject {
         retryTask?.cancel(); retryTask = nil
         watchdog?.invalidate(); watchdog = nil
         restPoll?.invalidate(); restPoll = nil
+    }
+
+    func startDemo() {
+        disconnect()
+        connection = .demo
+
+        var s = ScooterSnapshot.galleryPreview
+        s.vehicleName = "Demo Scooter"  
+        s.packetTime = Date()  
+        s.fetchedAt = Date()         
+        update(s, force: true)
     }
 
     func saveCredentials(_ c: Credentials) throws {

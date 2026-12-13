@@ -17,6 +17,10 @@ let vertical = CommandLine.arguments.contains("--vertical")
 let canvasW: CGFloat = vertical ? 540 : 960
 let canvasH: CGFloat = vertical ? 960 : 540
 func pick<T>(_ landscape: T, _ portrait: T) -> T { vertical ? portrait : landscape }
+/// `--web` renders a seamless loop of just the product scenes (3.3 s – 17.55 s) for the website hero:
+/// no intro title or end card (the page already has both), wallpaper always on, drift that loops.
+let webCut = CommandLine.arguments.contains("--web")
+let webStart = 3.3, webEnd = 17.55
 func clamp(_ x: Double) -> Double { min(max(x, 0), 1) }
 func prog(_ t: Double, _ a: Double, _ b: Double) -> Double { clamp((t - a) / (b - a)) }
 func easeOut(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
@@ -89,7 +93,9 @@ struct Card<Content: View>: View {
 struct Wallpaper: View {
     let t: Double
     var body: some View {
-        let drift = CGFloat(t / duration)
+        let drift = webCut
+            ? CGFloat((1 - cos(2 * Double.pi * (t - webStart) / (webEnd - webStart))) / 2)
+            : CGFloat(t / duration)
         ZStack {
             Color(red: 0.02, green: 0.04, blue: 0.09)
             RadialGradient(colors: [Color(red: 0.11, green: 0.36, blue: 0.95).opacity(0.85), .clear],
@@ -110,14 +116,14 @@ struct Film: View {
     var body: some View {
         ZStack {
             Color.black
-            Wallpaper(t: t).opacity(window(t, 3.0, 17.55, inDur: 0.9, outDur: 0.5))
-            intro
+            Wallpaper(t: t).opacity(webCut ? 1 : window(t, 3.0, 17.55, inDur: 0.9, outDur: 0.5))
+            if !webCut { intro }
             sceneGlance
             scenePacks
             sceneCharging
             sceneMenuBar
             sceneSizes
-            endCard
+            if !webCut { endCard }
         }
         .frame(width: canvasW, height: canvasH)
         .clipped()
@@ -424,7 +430,7 @@ struct RenderFilm {
     @MainActor static func main() {
         let args = CommandLine.arguments
         guard args.count >= 3, let logo = NSImage(contentsOfFile: args[2]) else {
-            print("usage: film <out-dir> <logo.png> [--fps 60] [--vertical] [--at t1,t2] [--stills]"); exit(2)
+            print("usage: film <out-dir> <logo.png> [--fps 60] [--vertical] [--web] [--at t1,t2] [--stills]"); exit(2)
         }
         let out = URL(fileURLWithPath: args[1], isDirectory: true)
         try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
@@ -442,11 +448,12 @@ struct RenderFilm {
             }
             return
         }
-        let frames = Int(duration * fps)
+        let t0 = webCut ? webStart : 0
+        let frames = Int(((webCut ? webEnd - webStart : duration) * fps).rounded())
         let start = Date()
         for f in 0..<frames {
             autoreleasepool {
-                render(Double(f) / fps, logo: logo, to: out.appendingPathComponent(String(format: "%05d.png", f)))
+                render(t0 + Double(f) / fps, logo: logo, to: out.appendingPathComponent(String(format: "%05d.png", f)))
             }
             if f % 120 == 0 { print("frame \(f)/\(frames)  \(Int(Date().timeIntervalSince(start)))s") }
         }

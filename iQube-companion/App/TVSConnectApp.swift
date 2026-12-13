@@ -191,6 +191,11 @@ struct SettingsView: View {
                 HStack {
                     Button("Save session") { save() }
                         .disabled([accessToken, refreshToken, userId, vehicleId].contains { $0.isEmpty })
+                    if data.connection == .demo {
+                        Button("Exit demo") { data.start() }
+                    } else {
+                        Button("Try with sample data") { data.startDemo() }
+                    }
                     Button("Sign out", role: .destructive) { data.signOut() }
                         .disabled(data.credentials == nil)
                     Spacer()
