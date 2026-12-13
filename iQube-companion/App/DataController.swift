@@ -108,6 +108,7 @@ final class DataController: ObservableObject {
         s.vehicleName = "Demo Scooter"  
         s.packetTime = Date()  
         s.fetchedAt = Date()         
+        s.source = "demo"
         update(s, force: true)
     }
 
@@ -135,7 +136,7 @@ final class DataController: ObservableObject {
             let data = try await TVSAPI.latestDeviceData(creds)
             var s = TelemetryParser.parse(data, vehicleName: vehicleName, source: "rest")
             // Never let an older REST packet overwrite fresher live data.
-            if let cur = snapshot.packetTime, let new = s.packetTime, cur > new, snapshot.state == .ok { return }
+            if snapshot.source != "demo", let cur = snapshot.packetTime, let new = s.packetTime, cur > new, snapshot.state == .ok { return }
             s.state = .ok
             update(s, force: true)
         } catch TVSAPI.APIError.unauthorized {
