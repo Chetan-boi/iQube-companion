@@ -63,6 +63,15 @@ reaching for your phone.
 3. Open it from Applications. A scooter icon with your battery percentage appears in the menu bar.
    There is no Dock icon; the app lives in the menu bar.
 
+The app isn't notarized by Apple, so macOS blocks it the first time. Click **Done**, then go to
+**System Settings > Privacy & Security** and click **Open Anyway**.
+
+#### No scooter? Try demo mode
+
+1. Click the scooter icon in the menu bar, then **Settings…**
+2. In the **Settings** tab, click **Try with sample data**.
+3. The menu bar, dashboard and widget now show a demo scooter. Click **Exit demo** to stop.
+
 ### 2. Connect your TVS account
 
 1. Get your four session details, as described in [Getting your session details](#getting-your-session-details) below.
