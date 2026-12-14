@@ -15,227 +15,119 @@
   <img src="assets/hero.png" alt="iQube Companion widget in light and dark mode" width="820">
 </p>
 
----
-
 ## About
 
-iQube Companion is a native macOS menu-bar app with a desktop widget for TVS electric scooters. It shows
-the same information as the official TVS Connect phone app, so you can check your scooter without
-reaching for your phone.
+iQube Companion is a macOS menu bar app with a desktop widget for TVS electric scooters, so you can check your scooter without reaching for your phone.
 
-- **Battery:** overall state of charge, plus each battery pack (A and B) separately.
-- **Estimated range:** for each riding mode your scooter reports, such as Eco and City on the Orbiter, or Eco and Power on the iQube.
-- **Charging:** whether the scooter is charging, the estimated time to full, and a reminder to unplug when it's full.
-- **Status:** Parked, Ignition on, Charging, or Asleep, plus odometer and the time of the last update.
-- **Live updates:** while the scooter is online it sends a new reading about every 5 seconds. When it is parked and asleep, the app falls back to the last reading stored by TVS.
-- **Native look:** built with SwiftUI and WidgetKit, it follows macOS light and dark appearance automatically.
-- **Three sizes:** Small, Medium and Large.
+It shows:
+
+- battery level, and each of the two batteries separately
+- range for each riding mode
+- time until full while charging, and a reminder to unplug
+- whether it's parked, switched on, charging or asleep
+- odometer, and when the last update came in
+
+It works in light and dark mode. I tested it on a TVS Orbiter.
 
 ## Screenshots
 
-### Widget sizes
+The widget comes in three sizes:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/sizes-dark.png">
   <img src="assets/sizes-light.png" alt="Small, Medium and Large widgets" width="820">
 </picture>
 
-### Charging
+While charging:
 
 <img src="assets/charging.png" alt="Widget while charging, with time to full" width="560">
 
-### Signed out or session expired
+When the session has expired:
 
 <img src="assets/signed-out.png" alt="Widget asking the user to sign in again" width="560">
 
-## Requirements
+## Install
 
-- macOS 14 Sonoma or later (Apple silicon or Intel)
-- A TVS electric scooter with connected features (tested on a TVS Orbiter; the iQube uses the same data fields)
-- An active TVS Connect account that your scooter is registered to
+You need macOS 14 or later, on Apple Silicon or Intel.
 
-## How to use
+1. Download the DMG from the [latest release](../../releases/latest).
+2. Open it and drag **iQube Companion** into **Applications**.
+3. Open the app. macOS blocks it the first time because it isn't notarized by Apple. Click **Done**, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
-### 1. Install
+A scooter icon shows up in the menu bar. There is no Dock icon.
 
-1. Download the latest `iQube-Companion.dmg` from the [Releases](../../releases) page.
-2. Open the DMG and drag **iQube Companion** into your **Applications** folder.
-3. Open it from Applications. A scooter icon with your battery percentage appears in the menu bar.
-   There is no Dock icon; the app lives in the menu bar.
-
-The app isn't notarized by Apple, so macOS blocks it the first time. Click **Done**, then go to
-**System Settings > Privacy & Security** and click **Open Anyway**.
-
-#### No scooter? Try demo mode
+### No scooter? Try demo mode
 
 1. Click the scooter icon in the menu bar, then **Settings…**
 2. In the **Settings** tab, click **Try with sample data**.
 3. The menu bar, dashboard and widget now show a demo scooter. Click **Exit demo** to stop.
 
-### 2. Connect your TVS account
+## Connect your scooter
 
-1. Get your four session details, as described in [Getting your session details](#getting-your-session-details) below.
-2. Click the scooter icon in the menu bar, then **Settings**.
-3. Under **TVS session**, enter the details and click **Save session**.
-4. The menu-bar icon switches to your battery percentage within a few seconds.
+You need an Android phone with TVS Connect signed in, and a USB cable. It doesn't work with an iPhone.
 
-Your session details are stored only in your Mac's Keychain. See [Privacy](#privacy) below.
-
-#### Getting your session details
-
-iQube Companion signs in with the same session your phone's TVS Connect app already uses. You need
-four values:
-
-| Field in Settings | What it is | Example format |
-|---|---|---|
-| **AccessToken** | Your login session token | A long string starting with `eyJ` |
-| **RefreshToken** | The token used to keep the session alive | A long string starting with `eyJ` |
-| **userid** | Your TVS account number | 7–8 digits |
-| **userVehicleid** | The ID of your scooter in your account | 6 digits |
-
-The official app writes these values to the Android system log while it runs. You can read that log
-from your Mac with Android's `adb` tool.
-
-You will need:
-
-- An Android phone with the TVS Connect app installed and signed in
-- A USB cable
-- `adb` on your Mac:
-
-  ```bash
-  brew install android-platform-tools
-  ```
-
-**Step 1: Turn on USB debugging on the phone**
-
-1. Open **Settings > About phone** and tap **Build number** seven times to enable Developer options.
-2. Open **Settings > System > Developer options** and turn on **USB debugging**.
-3. Connect the phone to your Mac and tap **Allow** when the phone asks to trust this computer.
-
-Check that the phone is connected:
-
-```bash
-adb devices
-```
-
-Your phone should be listed with the word `device` next to it.
-
-**Step 2: Capture the session**
-
-1. Clear the old log:
+1. On the phone, go to **Settings > About phone** and tap **Build number** seven times. Then turn on **USB debugging** in **Developer options**.
+2. Connect the phone to your Mac and tap **Allow**.
+3. Install `adb`:
 
    ```bash
-   adb logcat -c
+   brew install android-platform-tools
    ```
 
-2. On the phone, force-close the TVS Connect app, then open it again. Keep the phone unlocked and
-   wait until the dashboard shows your scooter's battery level. The values are only written once the
-   dashboard has loaded; if the screen locks first, nothing is captured.
-3. Save the log to a file:
+4. Run the helper script and keep the phone unlocked until it's done:
 
    ```bash
-   adb logcat -d > ~/tvs-session.log
+   curl -O https://raw.githubusercontent.com/Chetan-boi/iQube-companion/main/scripts/get_token_session.sh
+   zsh get_token_session.sh
    ```
 
-**Step 3: Find the four values**
+The script restarts TVS Connect on your phone, reads your session and saves it in the Keychain. You can turn USB debugging off afterwards.
 
-```bash
-grep -m1 -oE 'AccessToken: eyJ[A-Za-z0-9._-]+' ~/tvs-session.log
+To paste the values into Settings yourself, run `zsh get_token_session.sh --print`. Don't share them with anyone, because they give access to your scooter's data and location.
+
+A session lasts about three months. When the widget says **Session expired**, run the script again.
+
+## Add the widget
+
+Right-click your desktop, choose **Edit Widgets**, search for **iQube Companion** and drag the size you want onto the desktop.
+
+The widget only updates while the app is running, so turn on **Launch at login** in Settings.
+
+## How it works
+The app requires a valid session from the TVS Connect app on your phone, there is a helper script in `scripts/get_token_session.sh`, it reads the session over `adb` and saves it in your Mac's Keychain.
+
+When the app starts, it asks TVS for the last reading, so some data is available right away, then it opens a live connection, and while the scooter is awake it gets a new reading about every 5 seconds.
+
+When the scooter has been parked for a while it goes to sleep and live connection goes quiet. The app then asks for the last reading every 10 minutes instead. 
+
+The widget never goes online. The app writes each update to a file called `snapshot.json`, and the widget just reads that file.
+
+Early versions kept asking for the Keychain password 8 times everytime you started the app. Now all four session values are saved as one Keychain item, so macOS only asks once now.
+
+```mermaid
+graph TD
+    A["Scooter"] --> B["TVS servers"]
+    B -->|"live, every 5 seconds"| C["Menu bar app"]
+    B -->|"last reading, when it's asleep"| C
+    C --> D["snapshot.json"]
+    D --> E["Widget"]
 ```
-
-```bash
-grep -m1 -oE 'RefreshToken: eyJ[A-Za-z0-9._-]+' ~/tvs-session.log
-```
-
-```bash
-grep -oE 'evUserId: [0-9]+' ~/tvs-session.log | tail -1
-```
-
-```bash
-grep -oE 'fetchingDataFor[^:]*: [0-9]+' ~/tvs-session.log | tail -1 | awk '{print $NF}'
-```
-
-The log also contains other `UserId` and `ICEUserId` lines with different numbers. Use the
-`evUserId` value: it is the ID of your electric-vehicle account, which the app sends to TVS.
-
-Copy each value without its label into the matching field in **Settings**. If a value is missing,
-open a different screen in the TVS Connect app (or pull down to refresh the dashboard) and repeat
-Step 2.
-
-**Step 4: Clean up**
-
-The log file contains your session and your scooter's location. Delete it once the app is connected:
-
-```bash
-rm ~/tvs-session.log && adb logcat -c
-```
-
-You can turn **USB debugging** off again afterwards.
-
-**Notes**
-
-- Treat these values like a password. Anyone who has them can read your scooter's data and location.
-  Never post them in an issue, a screenshot or a chat.
-- Sessions last about three months. When the widget shows **Session expired**, repeat these steps.
-- The app does not read your phone. It only uses the values you paste into Settings.
-- The steps require an Android phone. The iPhone version of TVS Connect cannot be read this way.
-
-### 3. Add the widget
-
-1. Right-click an empty part of your desktop and choose **Edit Widgets**.
-2. Search for **iQube Companion**.
-3. Drag the Small, Medium or Large size onto your desktop or into Notification Center, then click **Done**.
-
-### 4. Keep it updating
-
-The widget only updates while the menu-bar app is running. In **Settings**, turn on **Launch at login**
-so it starts automatically after a restart.
-
-### Reading the widget
-
-| Indicator | Meaning |
-|---|---|
-| **Parked** | The scooter is online, ignition is off and it's not charging. |
-| **Ignition on** | The scooter is switched on. |
-| **Charging** | The scooter is plugged in. The time to full is shown when the scooter reports one. |
-| **Fully charged** | Charging is complete; you can unplug. |
-| **Asleep**, with "Last seen" in orange | No new reading for more than 30 minutes. This is normal when the scooter has been parked for a while; the widget shows the last known values. |
-| **Session expired** | Your TVS session has ended. Enter fresh session details in Settings. |
 
 ## Privacy
 
-- **Session storage:** your TVS session is stored only in the macOS Keychain on your Mac. It is never written to a file or logged.
-- **Network:** the app talks only to TVS's own servers (`tvsiqubeapi.tvsmotor.com` and `p360.tvsmotor.com`). There is no analytics, no tracking, and no server operated by this project.
-- **The widget:** it has no network access. It runs sandboxed and can only read the latest reading saved by the app.
-- **Location:** location data received from TVS is never stored or displayed.
-- **Removing everything:** click **Sign out** in Settings to delete your session. To remove the app, quit it from the menu bar, delete it from Applications, and delete `~/Library/Application Support/TVSConnectWidget`.
+Your session is saved in the macOS Keychain. The helper script uses a temporary file while it runs and deletes it at the end.
 
-## Troubleshooting
+The app only talks to TVS (`tvsiqubeapi.tvsmotor.com` and `p360.tvsmotor.com`) and has no analytics. It doesn't save or show your scooter's location.
 
-**The widget says "Not connected" or "Session expired."**
-Get fresh session details (see [Getting your session details](#getting-your-session-details)) and save them in **Settings**.
+To remove everything, click **Sign out** in Settings, quit the app, then delete it and the folder `~/Library/Application Support/TVSConnectWidget`.
 
-**`adb devices` shows "unauthorized" or nothing.**
-Unlock the phone and accept the "Allow USB debugging" prompt. If no prompt appears, try another cable
-(some cables only charge), or switch the phone's USB mode to **File transfer**.
+## If something doesn't work
 
-**The widget shows old values.**
-- Check that the menu-bar app is running (the scooter icon is visible).
-- Your scooter may be asleep; it reports again once you switch it on or start charging.
-- Click **Reconnect** in the menu-bar panel to force a refresh.
-
-**macOS asks to allow Keychain access after an update.**
-Click **Always Allow**. The app is asking for its own saved session.
-
-**The widget does not appear in Edit Widgets.**
-Open the app from Applications at least once, then reopen Edit Widgets.
+- **`adb devices` shows nothing or "unauthorized":** unlock the phone and tap **Allow**. If it doesn't ask, try another cable, some only charge.
+- **The widget shows old values:** your scooter is probably asleep. If it isn't, check that the app is running and click **Reconnect**.
+- **macOS asks for Keychain access after an update:** click **Always Allow**.
+- **The widget isn't in Edit Widgets:** open the app once, then look again.
 
 ## Disclaimer
 
-iQube Companion is an independent, unofficial project. It is not affiliated with, endorsed by, or
-supported by TVS Motor Company. "TVS", "iQube", "Orbiter" and "TVS Connect" are trademarks of their
-respective owners and are used here only to describe compatibility.
-
-<!-- The app relies on the same services as the official TVS Connect app. TVS may change those services at -->
-<!-- any time, which could stop the app from working. Use it only with your own account and your own -->
-<!-- vehicle. The software is provided as-is, without warranty of any kind. -->
+This is an unofficial project and isn't connected to TVS Motor Company. "TVS", "iQube", "Orbiter" and "TVS Connect" are their trademarks.
