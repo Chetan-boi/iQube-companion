@@ -15,6 +15,7 @@
 		4A5595E6E0CCA7B3B60F1E9A /* ScooterSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2C5877C42330C4BADBB4C8 /* ScooterSnapshot.swift */; };
 		4BD1B740BC05CFD3D254734F /* Logo_Dark.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5FDC0B12E621B09389B76879 /* Logo_Dark.icns */; };
 		5918AB50F3571E3F62C66DBB /* DataController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B67F1230DA149589993D07A /* DataController.swift */; };
+		82676CF6E0D23716AD182FD9 /* OTPLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F2986A41799107D31A1D1E /* OTPLogin.swift */; };
 		A01F3E939743B0F25FB1E1EE /* TVSConnectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAFE3CC6B587F6BD9C7BA98 /* TVSConnectApp.swift */; };
 		AAA975EE3199A0E82FB15F1B /* TVSConnectWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A93BFF73216F345DD345A9B /* TVSConnectWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C0F42CBE6C385740073EA301 /* Logo.icns in Resources */ = {isa = PBXBuildFile; fileRef = D3BA4CB868570EB2A7E00ACC /* Logo.icns */; };
@@ -60,6 +61,7 @@
 		74EDF17F1B27302B33C57EF0 /* TVSConnectWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TVSConnectWidget.entitlements; sourceTree = "<group>"; };
 		81FE8540776BBFDD6202CEE5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A8DF505FB8BA5A8907F4635A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B4F2986A41799107D31A1D1E /* OTPLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OTPLogin.swift; sourceTree = "<group>"; };
 		CF2C5877C42330C4BADBB4C8 /* ScooterSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScooterSnapshot.swift; sourceTree = "<group>"; };
 		CFAFE3CC6B587F6BD9C7BA98 /* TVSConnectApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVSConnectApp.swift; sourceTree = "<group>"; };
 		D3BA4CB868570EB2A7E00ACC /* Logo.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Logo.icns; sourceTree = "<group>"; };
@@ -91,6 +93,7 @@
 				2B67F1230DA149589993D07A /* DataController.swift */,
 				A8DF505FB8BA5A8907F4635A /* Info.plist */,
 				0300AB086E7F0FE42F298EC2 /* LiveClient.swift */,
+				B4F2986A41799107D31A1D1E /* OTPLogin.swift */,
 				36D29A306989579A4F1D058F /* TVSAPI.swift */,
 				1EBAD90F77B1A409C99D275E /* TVSConnect.entitlements */,
 				CFAFE3CC6B587F6BD9C7BA98 /* TVSConnectApp.swift */,
@@ -227,6 +230,7 @@
 				0C554C54DFDD74062D9CA7B0 /* Credentials.swift in Sources */,
 				5918AB50F3571E3F62C66DBB /* DataController.swift in Sources */,
 				F8DE8F1EE68AC6563AEF1C37 /* LiveClient.swift in Sources */,
+				82676CF6E0D23716AD182FD9 /* OTPLogin.swift in Sources */,
 				4A5595E6E0CCA7B3B60F1E9A /* ScooterSnapshot.swift in Sources */,
 				28CD16EA26F68111B2102F83 /* ScooterViews.swift in Sources */,
 				49919E599F40C8D7B3F3C761 /* TVSAPI.swift in Sources */,
