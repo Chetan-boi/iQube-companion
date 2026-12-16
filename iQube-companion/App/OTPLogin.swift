@@ -55,4 +55,26 @@ enum OTPLogin {
         
         return (String(userId), accessToken, refreshToken)
     }
+    static func getVehicleId(phone: String, userId: String, accessToken: String, refreshToken: String) async throws -> String {
+        let getVechileIdURL = URL(string: "https://tvsiqubeapi.tvsmotor.com/api/v2/Vehicle/vehiclelistdetails?mobileNo=\(phone)")!
+
+        var req = URLRequest(url: getVechileIdURL)
+        req.setValue(userId, forHTTPHeaderField: "userid")
+        req.setValue(accessToken, forHTTPHeaderField: "AccessToken")
+        req.setValue(refreshToken, forHTTPHeaderField: "RefreshToken")
+        req.httpMethod = "GET"
+
+        let (data, _) = try await URLSession.shared.data(for: req)
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+
+        guard
+            let list = json?["Data"] as? [[String: Any]],
+            let vehicle = list.first,
+            let vehicleId = vehicle["UserVehicleId"] as? Int
+                else {
+            throw URLError(.cannotParseResponse)
+        }
+
+        return String(vehicleId)
+    }
 }
