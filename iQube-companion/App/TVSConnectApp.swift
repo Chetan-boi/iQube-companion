@@ -165,6 +165,10 @@ struct SettingsView: View {
     @State private var userId = ""
     @State private var vehicleId = ""
     @State private var status: String?
+    @State private var phone = ""
+    @State private var otp = ""
+    @State private var otpSent = false
+
 
     var body: some View {
         Form {
@@ -172,6 +176,26 @@ struct SettingsView: View {
                 TextField("Display name", text: $data.vehicleName)
                 Toggle("Launch at login (keeps the widget updating)", isOn: Binding(
                     get: { data.launchAtLogin }, set: { data.launchAtLogin = $0 }))
+            }
+            
+            Section("Log in with OTP") {
+                TextField("Phone number", text: $phone)
+                Button("Send OTP") {
+                    Task {
+                        try await OTPLogin.sendOTP(phone: phone)
+                        otpSent = true
+                    }
+                }
+                if otpSent {
+                    TextField("OTP",text: $otp)
+                    Button("Log in") {
+                        Task {
+                            let login = try await OTPLogin.verifyOTP(phone: phone, otp: otp)
+                            let vid = try await OTPLogin.getVehicleId(phone: phone, userId: login.userId, accessToken: login.accessToken, refreshToken: login.refreshToken)
+                            try data.saveCredentials(Credentials(accessToken: login.accessToken, refreshToken: login.refreshToken, userId: login.userId, userVehicleId: vid))
+                        }
+                    }
+                }
             }
 
             Section {
