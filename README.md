@@ -27,7 +27,7 @@ It shows:
 - whether it's parked, switched on, charging or asleep
 - odometer, and when the last update came in
 
-It works in light and dark mode. I tested it on a TVS Orbiter.
+For the technical details, like how it logs in and where the data comes from, see [How it works](HOW_IT_WORKS.md).
 
 ## Screenshots
 
@@ -64,7 +64,17 @@ A scooter icon shows up in the menu bar. There is no Dock icon.
 
 ## Connect your scooter
 
-You need an Android phone with TVS Connect signed in, and a USB cable. It doesn't work with an iPhone.
+Log in with the phone number your scooter is registered on:
+
+1. Click the scooter icon in the menu bar, then **Settings…**
+2. In the **Settings** tab, under **Log in with OTP**, type your phone number and click **Send OTP**.
+3. Type the code TVS sends you by SMS and click **Log in**.
+
+The dashboard and widget start showing your scooter. A session lasts about three months. When the widget says **Session expired**, log in again.
+
+### Other way: from your Android phone
+
+If you'd rather not use OTP, you can copy the session from the TVS Connect app instead. You need an Android phone with TVS Connect signed in, and a USB cable. It doesn't work with an iPhone.
 
 1. On the phone, go to **Settings > About phone** and tap **Build number** seven times. Then turn on **USB debugging** in **Developer options**.
 2. Connect the phone to your Mac and tap **Allow**.
@@ -85,7 +95,7 @@ The script restarts TVS Connect on your phone, reads your session and saves it i
 
 To paste the values into Settings yourself, run `zsh get_token_session.sh --print`. Don't share them with anyone, because they give access to your scooter's data and location.
 
-A session lasts about three months. When the widget says **Session expired**, run the script again.
+When the widget says **Session expired**, log in with OTP or run the script again.
 
 ## Add the widget
 
@@ -93,29 +103,9 @@ Right-click your desktop, choose **Edit Widgets**, search for **iQube Companion*
 
 The widget only updates while the app is running, so turn on **Launch at login** in Settings.
 
-## How it works
-The app requires a valid session from the TVS Connect app on your phone, there is a helper script in `scripts/get_token_session.sh`, it reads the session over `adb` and saves it in your Mac's Keychain.
-
-When the app starts, it asks TVS for the last reading, so some data is available right away, then it opens a live connection, and while the scooter is awake it gets a new reading about every 5 seconds.
-
-When the scooter has been parked for a while it goes to sleep and live connection goes quiet. The app then asks for the last reading every 10 minutes instead. 
-
-The widget never goes online. The app writes each update to a file called `snapshot.json`, and the widget just reads that file.
-
-Early versions kept asking for the Keychain password 8 times everytime you started the app. Now all four session values are saved as one Keychain item, so macOS only asks once now.
-
-```mermaid
-graph TD
-    A["Scooter"] --> B["TVS servers"]
-    B -->|"live, every 5 seconds"| C["Menu bar app"]
-    B -->|"last reading, when it's asleep"| C
-    C --> D["snapshot.json"]
-    D --> E["Widget"]
-```
-
 ## Privacy
 
-Your session is saved in the macOS Keychain. The helper script uses a temporary file while it runs and deletes it at the end.
+Your session is saved in the macOS Keychain. When you log in with OTP, your phone number and the code are only sent to TVS. The helper script uses a temporary file while it runs and deletes it at the end.
 
 The app only talks to TVS (`tvsiqubeapi.tvsmotor.com` and `p360.tvsmotor.com`) and has no analytics. It doesn't save or show your scooter's location.
 
@@ -123,6 +113,7 @@ To remove everything, click **Sign out** in Settings, quit the app, then delete 
 
 ## If something doesn't work
 
+- **No SMS after Send OTP:** check that it's the number your scooter is registered on, without +91.
 - **`adb devices` shows nothing or "unauthorized":** unlock the phone and tap **Allow**. If it doesn't ask, try another cable, some only charge.
 - **The widget shows old values:** your scooter is probably asleep. If it isn't, check that the app is running and click **Reconnect**.
 - **macOS asks for Keychain access after an update:** click **Always Allow**.
