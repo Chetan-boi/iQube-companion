@@ -16,7 +16,7 @@ final class DataController: ObservableObject {
             case .connecting: return "Connecting…"
             case .live: return "Connected to live feed"
             case .retrying(let d): return "Reconnecting \(d.formatted(.relative(presentation: .named)))"
-            case .needsLogin: return "Session expired"
+            case .needsLogin: return "Not signed in"
             case .offline(let m): return m
             case .demo: return "Demo mode, sample data"
             }
@@ -66,7 +66,7 @@ final class DataController: ObservableObject {
         disconnect()
         guard let creds = credentials else {
             connection = .needsLogin
-            update(.empty(.noCredentials, vehicleName: vehicleName, message: "Add your TVS session in Settings."), force: true)
+            update(.empty(.noCredentials, vehicleName: vehicleName, message: "Log in with your phone number in Settings."), force: true)
             return
         }
         connection = .connecting
@@ -126,7 +126,7 @@ final class DataController: ObservableObject {
         credentials = nil
         p360 = nil
         connection = .needsLogin
-        update(.empty(.noCredentials, vehicleName: vehicleName, message: "Add your TVS session in Settings."), force: true)
+        update(.empty(.noCredentials, vehicleName: vehicleName, message: "Log in with your phone number in Settings."), force: true)
     }
 
     // MARK: REST

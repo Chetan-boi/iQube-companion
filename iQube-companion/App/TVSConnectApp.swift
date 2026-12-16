@@ -168,6 +168,7 @@ struct SettingsView: View {
     @State private var phone = ""
     @State private var otp = ""
     @State private var otpSent = false
+    @State private var otpError: String?
 
 
     var body: some View {
@@ -182,19 +183,36 @@ struct SettingsView: View {
                 TextField("Phone number", text: $phone)
                 Button("Send OTP") {
                     Task {
-                        try await OTPLogin.sendOTP(phone: phone)
-                        otpSent = true
+                        guard phone.count == 10, phone.allSatisfy(\.isNumber) else {
+                            otpError = "Enter a 10-digit phone number"
+                            return
+                        }
+                        do {
+                            try await OTPLogin.sendOTP(phone: phone)
+                            otpSent = true
+                            otpError = nil
+                        } catch {
+                            otpError = "Couldn't send the OTP. Check your internet."
+                        }
                     }
                 }
                 if otpSent {
                     TextField("OTP",text: $otp)
                     Button("Log in") {
                         Task {
-                            let login = try await OTPLogin.verifyOTP(phone: phone, otp: otp)
-                            let vid = try await OTPLogin.getVehicleId(phone: phone, userId: login.userId, accessToken: login.accessToken, refreshToken: login.refreshToken)
-                            try data.saveCredentials(Credentials(accessToken: login.accessToken, refreshToken: login.refreshToken, userId: login.userId, userVehicleId: vid))
+                            do {
+                                let login = try await OTPLogin.verifyOTP(phone: phone, otp: otp)
+                                let vid = try await OTPLogin.getVehicleId(phone: phone, userId: login.userId, accessToken: login.accessToken, refreshToken: login.refreshToken)
+                                try data.saveCredentials(Credentials(accessToken: login.accessToken, refreshToken: login.refreshToken, userId: login.userId, userVehicleId: vid))
+                                otpError = nil
+                            } catch {
+                                otpError = "Wrong OTP. Check the code and try again."
+                            }
                         }
                     }
+                }
+                if let otpError {
+                    Text(otpError).foregroundStyle(.red)
                 }
             }
 

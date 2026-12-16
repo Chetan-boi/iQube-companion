@@ -11,7 +11,7 @@ enum TVSAPI {
 
         var errorDescription: String? {
             switch self {
-            case .unauthorized: return "Session expired — paste fresh tokens in Settings."
+            case .unauthorized: return "Session expired — log in again in Settings."
             case .http(let c): return "TVS server returned HTTP \(c)."
             case .badResponse(let s): return s
             }
