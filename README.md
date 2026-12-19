@@ -26,7 +26,7 @@ Light Mode:
 
 <img src="assets/charging.png" alt="Widget while charging, with time to full" width="560">
 
-When the session has expired:
+Session expired:
 
 <img src="assets/signed-out.png" alt="Widget asking the user to sign in again" width="560">
 
